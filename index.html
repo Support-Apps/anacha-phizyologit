@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>נשימה - הפחתת חרדה מיידית</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #FFC8DD 0%, #FFFDF9 50%, #FFC8DD 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .bsd {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 14px;
+            color: #C9A84C;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(201, 168, 76, 0.15);
+            text-align: center;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #C9A84C;
+            font-size: 28px;
+            margin-bottom: 8px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .breathing-circle {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            background: radial-gradient(circle, #FFC8DD 0%, #FFE8F0 100%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(255, 200, 221, 0.3);
+        }
+
+        .breathing-circle.inhale-1 {
+            animation: inhale-quick 1s linear forwards;
+        }
+
+        .breathing-circle.inhale-2 {
+            animation: inhale-quick 0.5s linear forwards;
+        }
+
+        .breathing-circle.exhale {
+            animation: exhale-long 4s linear forwards;
+        }
+
+        @keyframes inhale-quick {
+            0% {
+                transform: scale(1);
+            }
+            100% {
+                transform: scale(1.15);
+            }
+        }
+
+        @keyframes exhale-long {
+            0% {
+                transform: scale(1.15);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .breathing-number {
+            font-size: 48px;
+            color: #C9A84C;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .breathing-label {
+            font-size: 14px;
+            color: #C9A84C;
+            margin-top: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .phase-info {
+            margin: 30px 0;
+            padding: 20px;
+            background: #FFF8F5;
+            border-right: 4px solid #C9A84C;
+            border-radius: 8px;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .phase-label {
+            color: #C9A84C;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .phase-description {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin: 30px 0;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: #C9A84C;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #b39340;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(201, 168, 76, 0.25);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #FFC8DD;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #ffb3ce;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .stats {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #E0E0E0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .stat {
+            padding: 15px;
+            background: #FFF8F5;
+            border-radius: 12px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            color: #C9A84C;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #E0E0E0;
+            border-radius: 3px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #C9A84C;
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .breathing-circle {
+                width: 160px;
+                height: 160px;
+            }
+
+            .breathing-number {
+                font-size: 36px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .bsd {
+                font-size: 12px;
+                top: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bsd">בס"ד</div>
+    
+    <div class="container">
+        <div class="header">
+            <h1>נשימה</h1>
+            <p>נשימה פיזיולוגית להפחתת חרדה ודחיקה מיידית</p>
+        </div>
+
+        <div class="breathing-circle">
+            <div class="breathing-number" id="breathingNumber">0</div>
+            <div class="breathing-label" id="breathingLabel">הכנה</div>
+        </div>
+
+        <div class="phase-info">
+            <div class="phase-label" id="phaseLabel">הכנה</div>
+            <div class="phase-description" id="phaseDescription">בחר "התחל" כדי להתחיל</div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="controls">
+            <button class="btn-primary" onclick="startBreathing()">התחל</button>
+            <button class="btn-secondary" onclick="pauseBreathing()" id="pauseBtn" disabled>הפסק</button>
+            <button class="btn-secondary" onclick="resetBreathing()">אפס</button>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">מחזורים</div>
+                <div class="stat-value" id="cycles">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">זמן</div>
+                <div class="stat-value" id="time">0:00</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isRunning = false;
+        let elapsedSeconds = 0;
+        let cycleCount = 0;
+        let currentPhase = null; // 'inhale1', 'inhale2', 'exhale'
+        let phaseTimer = 0;
+
+        const PHASES = {
+            inhale1: { duration: 1, label: 'שאיפה ראשונה', description: 'שאף בעדינות דרך האף', animation: 'inhale-1' },
+            inhale2: { duration: 0.5, label: 'שאיפה שנייה', description: 'שאף שוב בקצרה דרך האף', animation: 'inhale-2' },
+            exhale: { duration: 4, label: 'נשיפה', description: 'שחרר לאט דרך הפה - זה החלק החשוב', animation: 'exhale' }
+        };
+
+        function startBreathing() {
+            if (isRunning) return;
+            isRunning = true;
+            document.getElementById('pauseBtn').disabled = false;
+            
+            currentPhase = 'inhale1';
+            phaseTimer = 0;
+            
+            const breathingLoop = setInterval(() => {
+                if (!isRunning) {
+                    clearInterval(breathingLoop);
+                    return;
+                }
+
+                phaseTimer += 0.1;
+                updateBreathingUI();
+
+                // בדוק אם סיימנו את השלב הנוכחי
+                const phaseDuration = PHASES[currentPhase].duration;
+                
+                if (phaseTimer >= phaseDuration) {
+                    phaseTimer = 0;
+                    
+                    // עבור לשלב הבא
+                    if (currentPhase === 'inhale1') {
+                        currentPhase = 'inhale2';
+                    } else if (currentPhase === 'inhale2') {
+                        currentPhase = 'exhale';
+                    } else if (currentPhase === 'exhale') {
+                        // מחזור הסתיים
+                        currentPhase = 'inhale1';
+                        cycleCount++;
+                        updateStats();
+                    }
+                }
+            }, 100);
+        }
+
+        function pauseBreathing() {
+            isRunning = false;
+            document.getElementById('pauseBtn').disabled = true;
+        }
+
+        function resetBreathing() {
+            isRunning = false;
+            phaseTimer = 0;
+            currentPhase = null;
+            elapsedSeconds = 0;
+            cycleCount = 0;
+            document.getElementById('pauseBtn').disabled = true;
+            
+            const circle = document.querySelector('.breathing-circle');
+            circle.classList.remove('inhale-1', 'inhale-2', 'exhale');
+            
+            document.getElementById('breathingNumber').textContent = '0';
+            document.getElementById('breathingLabel').textContent = 'הכנה';
+            document.getElementById('phaseLabel').textContent = 'הכנה';
+            document.getElementById('phaseDescription').textContent = 'בחר "התחל" כדי להתחיל';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('cycles').textContent = '0';
+            document.getElementById('time').textContent = '0:00';
+        }
+
+        function updateBreathingUI() {
+            const circle = document.querySelector('.breathing-circle');
+            const phase = PHASES[currentPhase];
+            const progress = (phaseTimer / phase.duration) * 100;
+            
+            // עדכון אנימציה
+            circle.classList.remove('inhale-1', 'inhale-2', 'exhale');
+            circle.classList.add(phase.animation);
+            
+            // עדכון מידע הטקסט
+            document.getElementById('phaseLabel').textContent = phase.label;
+            document.getElementById('phaseDescription').textContent = phase.description;
+            
+            // הצג ספירה לאחור לנשיפה (אם זה התור)
+            const remainingTime = (phase.duration - phaseTimer).toFixed(1);
+            document.getElementById('breathingNumber').textContent = remainingTime;
+            document.getElementById('breathingLabel').textContent = phase.label;
+            
+            // עדכון סרגל התקדמות
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // עדכון זמן כללי
+            elapsedSeconds++;
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('cycles').textContent = cycleCount;
+            const seconds = Math.floor(elapsedSeconds / 10); // כי אנחנו עדכנים כל 0.1 שנייות
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('time').textContent = `${minutes}:${secs.toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>
