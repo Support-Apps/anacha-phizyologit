@@ -222,21 +222,63 @@
             font-weight: 600;
         }
 
-        .progress-bar {
-            width: 100%;
-            height: 6px;
-            background: #E0E0E0;
-            border-radius: 3px;
-            margin-top: 15px;
-            overflow: hidden;
+        .time-controls {
+            margin: 25px 0;
+            padding: 20px;
+            background: #FFF8F5;
+            border-radius: 12px;
         }
 
-        .progress-fill {
-            height: 100%;
+        .time-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 15px 0;
+            gap: 10px;
+        }
+
+        .time-label {
+            font-size: 13px;
+            color: #666;
+            min-width: 80px;
+            font-weight: 500;
+        }
+
+        .time-display {
+            font-size: 20px;
+            color: #C9A84C;
+            font-weight: 600;
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .time-button {
+            padding: 6px 12px;
             background: #C9A84C;
-            border-radius: 3px;
-            width: 0%;
-            transition: width 0.1s linear;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .time-button:hover {
+            background: #b39340;
+            transform: scale(1.05);
+        }
+
+        .time-button:active {
+            transform: scale(0.95);
+        }
+
+        .time-button.minus {
+            margin-right: 5px;
+        }
+
+        .time-button.plus {
+            margin-left: 5px;
         }
 
         @media (max-width: 600px) {
@@ -292,6 +334,27 @@
             <div class="progress-fill" id="progressFill"></div>
         </div>
 
+        <div class="time-controls">
+            <div class="time-row">
+                <div class="time-label">שאיפה ראשונה</div>
+                <button class="time-button minus" onclick="adjustTime('inhale1', -0.5)">−</button>
+                <div class="time-display" id="timeInhale1">2.5</div>
+                <button class="time-button plus" onclick="adjustTime('inhale1', 0.5)">+</button>
+            </div>
+            <div class="time-row">
+                <div class="time-label">שאיפה שנייה</div>
+                <button class="time-button minus" onclick="adjustTime('inhale2', -0.5)">−</button>
+                <div class="time-display" id="timeInhale2">1.5</div>
+                <button class="time-button plus" onclick="adjustTime('inhale2', 0.5)">+</button>
+            </div>
+            <div class="time-row">
+                <div class="time-label">נשיפה</div>
+                <button class="time-button minus" onclick="adjustTime('exhale', -0.5)">−</button>
+                <div class="time-display" id="timeExhale">5</div>
+                <button class="time-button plus" onclick="adjustTime('exhale', 0.5)">+</button>
+            </div>
+        </div>
+
         <div class="controls">
             <button class="btn-primary" onclick="startBreathing()">התחל</button>
             <button class="btn-secondary" onclick="pauseBreathing()" id="pauseBtn" disabled>הפסק</button>
@@ -317,11 +380,24 @@
         let currentPhase = null; // 'inhale1', 'inhale2', 'exhale'
         let phaseTimer = 0;
 
-        const PHASES = {
+        let PHASES = {
             inhale1: { duration: 2.5, label: 'שאיפה ראשונה', description: 'שאף בעמוק דרך האף - מלא את הריאות', animation: 'inhale-1' },
             inhale2: { duration: 1.5, label: 'שאיפה שנייה', description: 'שאף שוב בקצרה לפי הצורך', animation: 'inhale-2' },
             exhale: { duration: 5, label: 'נשיפה', description: 'שחרר לאט דרך הפה - הנשיפה הכי חשובה', animation: 'exhale' }
         };
+
+        function adjustTime(phase, change) {
+            if (isRunning) return;
+            const newDuration = Math.max(0.5, PHASES[phase].duration + change);
+            PHASES[phase].duration = Math.round(newDuration * 2) / 2; // עגל לחצי שנייה קרובה
+            updateTimeDisplay();
+        }
+
+        function updateTimeDisplay() {
+            document.getElementById('timeInhale1').textContent = PHASES.inhale1.duration.toFixed(1);
+            document.getElementById('timeInhale2').textContent = PHASES.inhale2.duration.toFixed(1);
+            document.getElementById('timeExhale').textContent = PHASES.exhale.duration.toFixed(1);
+        }
 
         function startBreathing() {
             if (isRunning) return;
@@ -419,6 +495,9 @@
             const secs = seconds % 60;
             document.getElementById('time').textContent = `${minutes}:${secs.toString().padStart(2, '0')}`;
         }
+
+        // עדכון ההצגה בעת הטעינה
+        updateTimeDisplay();
     </script>
 </body>
 </html>
